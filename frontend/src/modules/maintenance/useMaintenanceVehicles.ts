@@ -14,7 +14,7 @@ export function useMaintenanceVehicles() {
     options.value = response.data.data.vehicles.map((vehicle: ResourceRow) => ({
       value: `${vehicle.resource_type}:${vehicle.id}`,
       label: vehicle.plate_no,
-      description: `${vehicle.model_name} · ${vehicle.resource_type} fleet`,
+      description: [vehicle.model_name, `${vehicle.resource_type} fleet`].filter(Boolean).join(' · '),
     }))
   }
 

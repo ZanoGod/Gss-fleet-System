@@ -54,8 +54,8 @@ const vehicleOptions = computed(() =>
   (options.value?.cars || []).map((car) => ({
     value: car.id,
     label: car.plate_no,
-    description: `${car.model_name} · ${car.availability_status}`,
-    disabled: ['Maintenance', 'Inactive'].includes(car.availability_status),
+    description: [car.model_name, car.availability_status].filter(Boolean).join(' · '),
+    disabled: car.availability_status === 'Maintenance' || car.availability_status === 'Inactive',
   })),
 )
 const showCar = computed(() => form.assignment_type !== 'Driver Only'),

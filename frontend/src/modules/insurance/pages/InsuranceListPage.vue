@@ -26,7 +26,8 @@ const expiryAlerts = computed(() => [
   ...(store.dashboard?.expiring_policies ?? []),
   ...(store.dashboard?.expired_policies_alerts ?? []),
 ])
-function expiryLabel(days: number, alert = false) {
+function expiryLabel(days: number | null, alert = false) {
+  if (days == null) return '—'
   if (days === 0) return 'Expires today'
   const count = Math.abs(days)
   const duration = `${count} ${count === 1 ? 'day' : 'days'}`
@@ -206,7 +207,7 @@ onMounted(load)
           :key="policy.id"
           :to="`/insurance/${policy.id}`"
           class="policy-alert"
-          :class="{ 'is-expired': policy.days_until_expiry < 0 }"
+          :class="{ 'is-expired': policy.days_until_expiry != null && policy.days_until_expiry < 0 }"
         >
           <span>{{ [policy.vehicle?.plate_no, policy.policy_number].filter(Boolean).join(' · ') }}</span>
           <strong>{{ expiryLabel(policy.days_until_expiry, true) }}</strong>
@@ -231,7 +232,7 @@ onMounted(load)
             <input
               v-model="search"
               class="form-control"
-              placeholder="Search policy or provider"
+              placeholder="Search car, owner or provider"
               aria-label="Search policies"
               type="search"
             /><select
@@ -243,7 +244,7 @@ onMounted(load)
             >
               <option value="">All statuses</option>
               <option
-                v-for="s in ['active', 'expiring', 'expired', 'scheduled', 'cancelled', 'archived']"
+                v-for="s in ['active', 'expiring', 'expired', 'scheduled', 'incomplete', 'cancelled', 'archived']"
                 :key="s"
                 :value="s"
               >
@@ -271,8 +272,10 @@ onMounted(load)
           <table class="table table-hover align-middle mb-0">
             <thead>
               <tr>
-                <th>Policy</th>
-                <th>Fleet vehicle</th>
+                <th>Policy No.</th>
+                <th>Car No</th>
+                <th>Car Type</th>
+                <th>Owner Book Name</th>
                 <th>Provider</th>
                 <th>Coverage dates</th>
                 <th>Countdown</th>
@@ -283,20 +286,21 @@ onMounted(load)
             </thead>
             <tbody>
               <tr v-for="p in store.policies" :key="p.id">
+                <td>{{ p.policy_number || '—' }}</td>
                 <td>
                   <RouterLink :to="`/insurance/${p.id}`" class="fw-semibold">{{
-                    p.policy_number
+                    p.vehicle?.plate_no || p.policy_number || `Policy #${p.id}`
                   }}</RouterLink>
                   <div class="text-muted small text-capitalize">{{ p.insurance_type }}</div>
                 </td>
                 <td>
-                  {{ p.vehicle?.plate_no || '—' }}
-                  <div class="text-muted small text-capitalize">{{ p.vehicle?.fleet }} fleet</div>
+                  {{ p.car_type || '—' }}
                 </td>
+                <td>{{ p.owner_book_name || '—' }}</td>
                 <td>{{ p.provider?.name || '—' }}</td>
                 <td>
-                  {{ p.start_date }}
-                  <div class="text-muted small">to {{ p.expiration_date }}</div>
+                  {{ p.start_date || '—' }}
+                  <div class="text-muted small">to {{ p.expiration_date || '—' }}</div>
                 </td>
                 <td
                   class="text-nowrap"
@@ -304,7 +308,7 @@ onMounted(load)
                 >
                   {{ p.status === 'cancelled' || p.status === 'archived' ? '—' : expiryLabel(p.days_until_expiry) }}
                 </td>
-                <td>{{ p.currency }} {{ Number(p.premium_amount).toLocaleString('en-US', { maximumFractionDigits: 2 }) }}</td>
+                <td>{{ p.currency }} {{ p.premium_amount == null ? '—' : Number(p.premium_amount).toLocaleString('en-US', { maximumFractionDigits: 2 }) }}</td>
                 <td><BaseStatusBadge :status="p.status" /></td>
                 <td class="record-actions-cell">
                   <RecordAction action="view" label="View" :to="`/insurance/${p.id}`" />
@@ -501,7 +505,7 @@ onMounted(load)
           <label class="form-label" for="claim-policy">Policy</label
           ><select id="claim-policy" v-model.number="claim.policy_id" class="form-select">
             <option v-for="p in store.policies" :key="p.id" :value="p.id">
-              {{ p.vehicle?.car_type || 'N/A' }} &middot; {{ p.vehicle?.plate_no || 'N/A' }}
+              {{ p.car_type || p.vehicle?.car_type || 'N/A' }} &middot; {{ p.vehicle?.plate_no || 'N/A' }}
             </option>
           </select>
         </div>

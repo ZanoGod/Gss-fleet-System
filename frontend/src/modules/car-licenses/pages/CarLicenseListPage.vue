@@ -61,7 +61,8 @@ async function reset() {
   Object.assign(filters, { search: '', status: '', fleet: '', office_region: '' })
   await load(1)
 }
-function date(value: string) {
+function date(value: string | null) {
+  if (!value) return '—'
   return new Date(`${value}T00:00:00`).toLocaleDateString()
 }
 onMounted(() => void load())
@@ -201,7 +202,7 @@ onMounted(() => void load())
                 >
               </td>
               <td>{{ license.license_number || '—' }}</td>
-              <td>{{ license.license_period }} year{{ license.license_period > 1 ? 's' : '' }}</td>
+              <td>{{ license.license_period == null ? '—' : `${license.license_period} ${license.license_period === 1 ? 'year' : 'years'}` }}</td>
               <td>{{ date(license.issue_date) }}</td>
               <td>{{ date(license.expiry_date) }}</td>
               <td :class="license.days_until_expiry <= 30 ? 'text-danger fw-semibold' : ''">
@@ -211,7 +212,7 @@ onMounted(() => void load())
                     : `${license.days_until_expiry} days`
                 }}
               </td>
-              <td>{{ license.office_region }} · {{ license.office_branch }}</td>
+              <td>{{ [license.office_region, license.office_branch].filter(Boolean).join(' · ') || '—' }}</td>
               <td><BaseStatusBadge :status="license.status" /></td>
               <td class="record-actions-cell">
                 <div class="record-actions">

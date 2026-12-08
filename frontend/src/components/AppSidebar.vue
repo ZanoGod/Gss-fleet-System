@@ -47,6 +47,10 @@ const navItems = [
   // { to: '/button-system', label: 'Button system', icon: 'bi-ui-radios' },
 ]
 
+function isActiveSection(path: string): boolean {
+  return route.path === path || route.path.startsWith(`${path}/`)
+}
+
 function toggleDesktopSidebar(): void {
   collapsed.value = !collapsed.value
   try {
@@ -214,6 +218,8 @@ async function signOut(): Promise<void> {
           :key="item.to"
           :to="item.to"
           class="nav-item"
+          :class="{ 'router-link-active': isActiveSection(item.to) }"
+          :aria-current="isActiveSection(item.to) ? 'page' : undefined"
           :title="collapsed ? item.label : undefined"
           :aria-label="collapsed ? item.label : undefined"
           @click="closeMobileMenu()"

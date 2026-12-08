@@ -68,8 +68,8 @@ class CarController extends Controller
 
         return $request->validate([
             'car_type' => 'required|string|max:100', 'plate_no' => ['required', 'string', 'max:50', Rule::unique((new $model)->getTable(), 'plate_no')->ignore($record?->id)],
-            'model_name' => 'required|string|max:100', 'seat_capacity' => 'required|integer|min:1|max:255',
-            'availability_status' => ['required', Rule::in($model::STATUSES)], 'note' => 'nullable|string|max:20000',
+            'model_name' => 'nullable|string|max:100', 'seat_capacity' => 'nullable|integer|min:1|max:255',
+            'availability_status' => ['nullable', Rule::in($model::STATUSES)], 'note' => 'nullable|string|max:20000',
         ]);
     }
 

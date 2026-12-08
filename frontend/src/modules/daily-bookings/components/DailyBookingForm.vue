@@ -32,7 +32,7 @@ const primaryVehicleOptions = computed(() =>
   (options.value?.cars || []).map((car) => ({
     value: car.id,
     label: car.plate_no,
-    description: `${car.model_name} · ${car.availability_status}`,
+    description: [car.model_name, car.availability_status].filter(Boolean).join(' · '),
     disabled: car.availability_status === 'Maintenance',
   })),
 )
@@ -40,7 +40,7 @@ const secondaryVehicleOptions = computed(() =>
   (options.value?.cars || []).map((car) => ({
     value: car.id,
     label: car.plate_no,
-    description: `${car.model_name} · ${car.availability_status}`,
+    description: [car.model_name, car.availability_status].filter(Boolean).join(' · '),
     disabled: car.availability_status === 'Maintenance' || car.id === form.car_id,
   })),
 )

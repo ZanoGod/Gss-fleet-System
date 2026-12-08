@@ -3,7 +3,7 @@ export interface LicenseVehicle {
   id: number
   fleet: 'daily' | 'monthly'
   plate_no: string
-  model_name: string
+  model_name: string | null
 }
 export interface LicenseDocument {
   id: number
@@ -15,7 +15,7 @@ export interface LicenseDocument {
 export interface LicenseHistory {
   id: number
   license_number: string | null
-  issue_date: string
+  issue_date: string | null
   expiry_date: string
   renewal_date: string | null
   renewal_fee: string
@@ -28,13 +28,13 @@ export interface CarLicense {
   vehicle: LicenseVehicle | null
   vehicle_label: string | null
   license_number: string | null
-  license_period: number
-  issue_date: string
+  license_period: number | null
+  issue_date: string | null
   expiry_date: string
   renewal_date: string | null
   renewal_fee: string
-  office_region: string
-  office_branch: string
+  office_region: string | null
+  office_branch: string | null
   remarks: string | null
   status: LicenseStatus
   days_until_expiry: number

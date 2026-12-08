@@ -25,7 +25,7 @@ class CarLicenseRequest extends FormRequest
             'renewal_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:issue_date', 'before_or_equal:today'],
             'renewal_fee' => ['sometimes', 'numeric', 'min:0', 'max:9999999999999.99', 'decimal:0,2'],
             'office_region' => ['required', 'string', Rule::in(array_keys(config('car_licenses.offices')))],
-            'office_branch' => ['required', 'string', 'max:150', Rule::in(config('car_licenses.offices.'.$this->input('office_region'), []))],
+            'office_branch' => ['nullable', 'string', 'max:150', Rule::in(config('car_licenses.offices.'.$this->input('office_region'), []))],
             'remarks' => ['nullable', 'string', 'max:20000'],
         ];
     }

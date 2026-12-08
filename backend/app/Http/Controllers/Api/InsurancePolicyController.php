@@ -20,7 +20,12 @@ class InsurancePolicyController extends Controller
         $policies = InsurancePolicy::query()->with(['provider', 'car', 'monthlyCar', 'renewal'])
             ->when($request->filled('search'), function ($q) use ($request): void {
                 $term = '%'.$request->string('search')->toString().'%';
-                $q->where(fn ($sub) => $sub->where('policy_number', 'like', $term)->orWhereHas('provider', fn ($p) => $p->where('name', 'like', $term)));
+                $q->where(fn ($sub) => $sub->where('policy_number', 'like', $term)
+                    ->orWhere('car_type', 'like', $term)
+                    ->orWhere('owner_book_name', 'like', $term)
+                    ->orWhereHas('car', fn ($car) => $car->where('plate_no', 'like', $term))
+                    ->orWhereHas('monthlyCar', fn ($car) => $car->where('plate_no', 'like', $term))
+                    ->orWhereHas('provider', fn ($p) => $p->where('name', 'like', $term)));
             })
             ->when($request->filled('status') && in_array($request->input('status'), InsurancePolicy::STATUSES, true), fn ($q) => $q->status($request->input('status')))
             ->when($request->filled('fleet') && $request->input('fleet') === 'daily', fn ($q) => $q->whereNotNull('car_id'))
@@ -76,8 +81,8 @@ class InsurancePolicyController extends Controller
     {
         Gate::authorize('viewAny', InsurancePolicy::class);
         $fleet = $request->input('fleet');
-        $daily = $fleet !== 'monthly' ? Car::query()->orderBy('plate_no')->get(['id', 'plate_no', 'model_name','car_type'])->map(fn ($v) => [...$v->toArray(), 'fleet' => 'daily']) : collect();
-        $monthly = $fleet !== 'daily' ? MonthlyCar::query()->orderBy('plate_no')->get(['id', 'plate_no', 'model_name','car_type' ])->map(fn ($v) => [...$v->toArray(), 'fleet' => 'monthly']) : collect();
+        $daily = $fleet !== 'monthly' ? Car::query()->orderBy('plate_no')->get(['id', 'plate_no', 'model_name', 'car_type'])->map(fn ($v) => [...$v->toArray(), 'fleet' => 'daily']) : collect();
+        $monthly = $fleet !== 'daily' ? MonthlyCar::query()->orderBy('plate_no')->get(['id', 'plate_no', 'model_name', 'car_type'])->map(fn ($v) => [...$v->toArray(), 'fleet' => 'monthly']) : collect();
 
         return response()->json(['data' => $daily->concat($monthly)->values()]);
     }

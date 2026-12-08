@@ -12,12 +12,13 @@ class InsurancePolicy extends Model
 {
     public const CURRENCIES = ['MMK', 'USD'];
 
-    public const STATUSES = ['active', 'expiring', 'expired', 'scheduled', 'cancelled', 'archived'];
+    public const STATUSES = ['active', 'expiring', 'expired', 'scheduled', 'incomplete', 'cancelled', 'archived'];
 
     protected $table = 'insurance_policies';
 
     protected $fillable = [
         'car_id', 'monthly_car_id', 'provider_id', 'policy_number', 'insurance_type',
+        'car_type', 'owner_book_name',
         'coverage_details', 'start_date', 'expiration_date', 'premium_amount', 'currency',
         'coverage_amount', 'windscreen_amount', 'no_claim_bonus', 'betterment_cover', 'notes',
     ];
@@ -89,8 +90,9 @@ class InsurancePolicy extends Model
         return match ($status) {
             'archived' => $query->whereNotNull('archived_at'),
             'cancelled' => $query->whereNull('archived_at')->whereNotNull('cancelled_at'),
-            'expired' => $query->live()->where('expiration_date', '<', $today),
-            'scheduled' => $query->live()->where('start_date', '>', $today),
+            'incomplete' => $query->live()->where(fn ($dates) => $dates->whereNull('start_date')->orWhereNull('expiration_date')),
+            'expired' => $query->live()->whereNotNull('start_date')->where('expiration_date', '<', $today),
+            'scheduled' => $query->live()->whereNotNull('expiration_date')->where('start_date', '>', $today),
             'active' => $query->live()->where('start_date', '<=', $today)->where('expiration_date', '>=', $today),
             'expiring' => $query->status('active')->where('expiration_date', '<=', today()->addDays(config('insurance.expiring_days', 30))->toDateString()),
             default => $query,
@@ -104,6 +106,9 @@ class InsurancePolicy extends Model
         }
         if ($this->cancelled_at) {
             return 'cancelled';
+        }
+        if (! $this->start_date || ! $this->expiration_date) {
+            return 'incomplete';
         }
 
         $today = today();
@@ -132,7 +137,7 @@ class InsurancePolicy extends Model
             'car_type' => $vehicle->car_type,
             'plate_no' => $vehicle->plate_no,
             'model_name' => $vehicle->model_name,
-            
+
         ];
     }
 }

@@ -25,7 +25,7 @@ const now = new Date(),
   today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 const form = reactive({
   vehicle_key: '',
-  license_period: 1,
+  license_period: 1 as number | null,
   issue_date: today,
   expiry_date: '',
   office_region: '',
@@ -44,7 +44,7 @@ const searchableVehicleOptions = computed(() =>
   vehicleOptions.value.map((vehicle) => ({
     value: vehicle.value,
     label: vehicle.plate_no,
-    description: `${vehicle.model_name} · ${vehicle.fleet} fleet`,
+    description: [vehicle.model_name, `${vehicle.fleet} fleet`].filter(Boolean).join(' · '),
   })),
 )
 function setVehicleKey(value: string | number | null) {
@@ -57,7 +57,7 @@ watch(
   () => [form.issue_date, form.license_period],
   () => {
     if (!expiryTouched.value)
-      form.expiry_date = suggestedExpiryDate(form.issue_date, form.license_period)
+      form.expiry_date = suggestedExpiryDate(form.issue_date, Number(form.license_period))
   },
   { immediate: true },
 )
@@ -80,17 +80,17 @@ async function initialize() {
       sourceLicense.value = record
       form.vehicle_key = `${record.vehicle?.fleet || (record.car_id ? 'daily' : 'monthly')}:${record.vehicle?.id || record.car_id || record.monthly_car_id}`
       form.license_period = record.license_period
-      form.issue_date = props.mode === 'renew' ? today : record.issue_date
+      form.issue_date = props.mode === 'renew' ? today : record.issue_date || ''
       form.expiry_date =
         props.mode === 'renew'
-          ? suggestedExpiryDate(today, record.license_period)
+          ? suggestedExpiryDate(today, Number(record.license_period))
           : record.expiry_date
-      form.office_region = record.office_region
-      form.office_branch = record.office_branch
+      form.office_region = record.office_region || ''
+      form.office_branch = record.office_branch || ''
       form.remarks = record.remarks || ''
       expiryTouched.value = props.mode !== 'renew'
     } else {
-      form.expiry_date = suggestedExpiryDate(form.issue_date, form.license_period)
+      form.expiry_date = suggestedExpiryDate(form.issue_date, Number(form.license_period))
       form.office_region = Object.keys(offices.value)[0] || ''
     }
   } catch (error) {
@@ -129,7 +129,7 @@ async function save() {
     issue_date: form.issue_date,
     expiry_date: form.expiry_date,
     office_region: form.office_region,
-    office_branch: form.office_branch,
+    office_branch: form.office_branch || null,
     remarks: form.remarks || null,
   }
   if (props.mode !== 'renew') {
@@ -271,15 +271,14 @@ onMounted(() => void initialize())
           <div class="invalid-feedback">{{ errors.office_region?.join(' ') }}</div>
         </div>
         <div class="col-md-6">
-          <label for="license-branch" class="form-label">License Office Branch *</label
+          <label for="license-branch" class="form-label">License Office Branch</label
           ><select
             id="license-branch"
             v-model="form.office_branch"
             class="form-select"
-            required
             :class="{ 'is-invalid': errors.office_branch }"
           >
-            <option value="">Select branch</option>
+            <option value="">Not specified</option>
             <option v-for="branch in offices[form.office_region] || []" :key="branch">
               {{ branch }}
             </option>

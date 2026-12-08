@@ -12,7 +12,7 @@ export interface InsuranceVehicle {
   id: number
   fleet: 'daily' | 'monthly'
   plate_no: string
-  model_name: string
+  model_name: string | null
   car_type: string
 }
 export interface InsuranceDocument {
@@ -29,9 +29,9 @@ export interface InsuranceClaim {
   policy_id: number
   policy?: {
     id: number
-    policy_number: string
+    policy_number: string | null
     status: string
-    currency: string
+    currency: string | null
     provider?: { id: number; name: string }
   }
   incident_date: string
@@ -44,31 +44,32 @@ export interface InsuranceClaim {
 export interface InsurancePolicy {
   id: number
   car_id: number | null
-  car_type: string
+  car_type: string | null
+  owner_book_name: string | null
   monthly_car_id: number | null
   vehicle: InsuranceVehicle
   provider_id: number
   provider?: InsuranceProvider
-  policy_number: string
-  insurance_type: string
+  policy_number: string | null
+  insurance_type: string | null
   coverage_details: string | null
-  start_date: string
-  expiration_date: string
-  days_until_expiry: number
-  premium_amount: string
-  currency: string
-  coverage_amount: string
-  windscreen_amount: string
-  no_claim_bonus: string
-  betterment_cover: boolean
+  start_date: string | null
+  expiration_date: string | null
+  days_until_expiry: number | null
+  premium_amount: string | null
+  currency: string | null
+  coverage_amount: string | null
+  windscreen_amount: string | null
+  no_claim_bonus: string | null
+  betterment_cover: boolean | null
   notes: string | null
   status: string
   renewal_parent_id: number | null
   renewal?: {
     id: number
-    policy_number: string
-    start_date: string
-    expiration_date: string
+    policy_number: string | null
+    start_date: string | null
+    expiration_date: string | null
   } | null
   claims?: InsuranceClaim[]
   documents?: InsuranceDocument[]
@@ -90,16 +91,18 @@ export interface InsuranceDashboard {
 export interface InsurancePolicyInput {
   vehicle_plate_no: string
   provider_id: number
-  policy_number: string
+  policy_number?: string | null
+  car_type: string
+  owner_book_name: string
   insurance_type: string
   coverage_details: string
   start_date: string
   expiration_date: string
   premium_amount: string
-  currency: 'MMK' | 'USD'
+  currency: 'MMK' | 'USD' | ''
   coverage_amount: string
   windscreen_amount: string
   no_claim_bonus: string
-  betterment_cover: boolean
+  betterment_cover: boolean | null
   notes: string
 }

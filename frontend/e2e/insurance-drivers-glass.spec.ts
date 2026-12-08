@@ -92,6 +92,8 @@ for (const width of [1280, 390]) {
                   {
                     id: 1,
                     policy_number: 'POL-001',
+                    car_type: 'Alphard',
+                    owner_book_name: 'Test owner',
                     insurance_type: 'comprehensive',
                     status: 'active',
                     currency: 'MMK',
@@ -107,7 +109,9 @@ for (const width of [1280, 390]) {
       ),
     )
     await page.goto('/insurance')
-    await expect(page.getByRole('link', { name: 'POL-001', exact: true })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'AB-1234', exact: true })).toBeVisible()
+    await expect(page.getByRole('cell', { name: 'Alphard', exact: true })).toBeVisible()
+    await expect(page.getByRole('cell', { name: 'Test owner', exact: true })).toBeVisible()
     await page.getByRole('button', { name: 'Claims', exact: true }).click()
     await page.getByRole('button', { name: 'New claim', exact: true }).click()
     await expect(page.getByLabel('Policy', { exact: true })).toHaveValue('1')
@@ -120,7 +124,7 @@ for (const width of [1280, 390]) {
     ).toBeVisible()
     fail = false
     await page.getByRole('button', { name: 'Retry', exact: true }).click()
-    await expect(page.getByRole('link', { name: 'POL-001', exact: true })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'AB-1234', exact: true })).toBeVisible()
   })
 }
 

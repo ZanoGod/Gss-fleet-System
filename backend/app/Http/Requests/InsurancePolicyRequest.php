@@ -26,8 +26,10 @@ class InsurancePolicyRequest extends FormRequest
         return [
             'vehicle_plate_no' => ['required', 'string', 'max:100'],
             'provider_id' => ['required', 'integer', 'exists:insurance_providers,id'],
+            'car_type' => ['nullable', 'string', 'max:255'],
+            'owner_book_name' => ['nullable', 'string', 'max:255'],
             'policy_number' => [
-                'required', 'string', 'max:100',
+                'nullable', 'string', 'max:100',
                 Rule::unique('insurance_policies', 'policy_number')
                     ->where(fn ($query) => $query->where('provider_id', $this->input('provider_id'))->where('start_date', $this->input('start_date')))
                     ->ignore($this->route('policy')?->id),
@@ -45,5 +47,4 @@ class InsurancePolicyRequest extends FormRequest
             'notes' => ['nullable', 'string', 'max:10000'],
         ];
     }
-
 }

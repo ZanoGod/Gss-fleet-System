@@ -14,7 +14,7 @@ trait HasMaintenance
     }
 
     /** Maintenance is a restriction, never an overwrite of manually managed legacy status. */
-    public function effectiveAvailability(): string
+    public function effectiveAvailability(): ?string
     {
         if ($this->maintenances()->where('status', 'In Progress')->exists()) {
             return 'Maintenance';

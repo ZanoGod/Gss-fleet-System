@@ -8,23 +8,21 @@ export const fleetConfig: ResourceConfig = {
   icon: 'bi-car-front',
   description: 'Manage company vehicles and booking assignments.',
   formHelp:
-    'Stored status is manually managed. Maintenance and current assignments also restrict availability. Update assignment dates in bookings or monthly contracts.',
+    'Only Car Type and Plate Number are required. All other fields are optional. Stored status is manually managed; maintenance and current assignments also restrict availability.',
   statusKey: 'availability_status',
   statuses: ['Available', 'Assigned', 'Maintenance'],
   fields: [
     { key: 'car_type', label: 'Car Type', required: true, max: 100 },
     { key: 'plate_no', label: 'Plate Number', required: true, max: 50 },
-    { key: 'model_name', label: 'Model / Year', required: true, max: 100 },
+    { key: 'model_name', label: 'Model / Year', max: 100 },
     {
       key: 'seat_capacity',
       label: 'Seat Capacity',
       type: 'number',
       min: 1,
       maxNumber: 255,
-      required: true,
-      default: 4,
     },
-    { key: 'availability_status', label: 'Stored Status', required: true, default: 'Available' },
+    { key: 'availability_status', label: 'Stored Status' },
     { key: 'note', label: 'Notes', type: 'textarea' },
   ],
   filters: [

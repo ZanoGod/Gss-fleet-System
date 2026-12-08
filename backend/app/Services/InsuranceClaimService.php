@@ -24,6 +24,9 @@ class InsuranceClaimService
             }
 
             $incident = $data['incident_date'];
+            if (! $policy->start_date || ! $policy->expiration_date) {
+                throw ValidationException::withMessages(['policy_id' => 'Complete the policy coverage dates before recording a claim.']);
+            }
             if ($incident < $policy->start_date->format('Y-m-d')
                 || $incident > $policy->expiration_date->format('Y-m-d')
                 || $incident > today()->toDateString()

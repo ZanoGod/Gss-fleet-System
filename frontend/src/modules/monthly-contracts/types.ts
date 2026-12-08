@@ -13,8 +13,8 @@ export interface ContractCustomer {
 export interface ContractVehicle {
   id: number
   plate_no: string
-  model_name: string
-  availability_status: string
+  model_name: string | null
+  availability_status: string | null
 }
 export interface ContractDriver {
   id: number

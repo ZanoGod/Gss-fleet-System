@@ -20,6 +20,8 @@ const fields = reactive<InsurancePolicyInput>({
   vehicle_plate_no: '',
   provider_id: 0,
   policy_number: '',
+  car_type: '',
+  owner_book_name: '',
   insurance_type: '',
   coverage_details: '',
   start_date: '',
@@ -60,17 +62,19 @@ function assign(policy: InsurancePolicy) {
   Object.assign(fields, {
     vehicle_plate_no: policy.vehicle?.plate_no || '',
     provider_id: policy.provider_id,
-    policy_number: policy.policy_number,
-    insurance_type: policy.insurance_type,
+    policy_number: policy.policy_number || '',
+    car_type: policy.car_type || '',
+    owner_book_name: policy.owner_book_name || '',
+    insurance_type: policy.insurance_type || '',
     coverage_details: policy.coverage_details || '',
-    start_date: policy.start_date,
-    expiration_date: policy.expiration_date,
-    premium_amount: policy.premium_amount,
-    currency: policy.currency,
-    coverage_amount: policy.coverage_amount,
-    windscreen_amount: policy.windscreen_amount,
-    no_claim_bonus: policy.no_claim_bonus,
-    betterment_cover: policy.betterment_cover,
+    start_date: policy.start_date || '',
+    expiration_date: policy.expiration_date || '',
+    premium_amount: policy.premium_amount ?? '',
+    currency: policy.currency || '',
+    coverage_amount: policy.coverage_amount ?? '',
+    windscreen_amount: policy.windscreen_amount ?? '',
+    no_claim_bonus: policy.no_claim_bonus ?? '',
+    betterment_cover: policy.betterment_cover ?? null,
     notes: policy.notes || '',
   })
 }
@@ -88,7 +92,8 @@ function moneyValue(value: string) {
   const [whole = '', fraction] = value.split('.')
   return `${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}${fraction === undefined ? '' : `.${fraction}`}`
 }
-function nextDate(value: string) {
+function nextDate(value: string | null) {
+  if (!value) return ''
   const [y = 0, m = 1, d = 0] = value.split('-').map(Number)
   const date = new Date(Date.UTC(y, m - 1, d + 1))
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`
@@ -124,6 +129,7 @@ async function submit() {
   try {
     const payload = {
       ...fields,
+      policy_number: fields.policy_number?.trim() || null,
       premium_amount: fields.premium_amount.replace(/,/g, ''),
       coverage_amount: fields.coverage_amount.replace(/,/g, ''),
       windscreen_amount: fields.windscreen_amount.replace(/,/g, ''),
@@ -221,12 +227,28 @@ async function submit() {
             </div>
           </div>
           <div class="col-md-6">
-            <label class="form-label" for="ins-number">Policy number</label
+            <label class="form-label" for="ins-car-type">Car Type</label
             ><input
-              id="ins-number"
+              id="ins-car-type"
+              v-model="fields.car_type"
+              class="form-control"
+              maxlength="255"
+            />
+            <div v-if="errors.car_type" class="text-danger small">
+              {{ errors.car_type[0] }}
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="ins-owner-book-name">Owner Book Name</label>
+            <input id="ins-owner-book-name" v-model="fields.owner_book_name" class="form-control" maxlength="255" />
+            <div v-if="errors.owner_book_name" class="text-danger small">{{ errors.owner_book_name[0] }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="ins-policy-number">Policy No.</label>
+            <input
+              id="ins-policy-number"
               v-model="fields.policy_number"
               class="form-control"
-              required
               maxlength="100"
             />
             <div v-if="errors.policy_number" class="text-danger small">
@@ -311,10 +333,20 @@ async function submit() {
           <div class="col-md-4">
             <label class="form-label" for="ins-betterment">Betterment Cover</label>
             <select id="ins-betterment" v-model="fields.betterment_cover" class="form-select">
+              <option :value="null">Not specified</option>
               <option :value="true">Yes</option>
               <option :value="false">No</option>
             </select>
             <div v-if="errors.betterment_cover" class="text-danger small">{{ errors.betterment_cover[0] }}</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="ins-currency">Currency</label>
+            <select id="ins-currency" v-model="fields.currency" class="form-select" required>
+              <option value="">Choose currency</option>
+              <option value="MMK">MMK</option>
+              <option value="USD">USD</option>
+            </select>
+            <div v-if="errors.currency" class="text-danger small">{{ errors.currency[0] }}</div>
           </div>
           <div class="col-12">
             <label class="form-label" for="ins-notes">Notes</label

@@ -54,6 +54,9 @@ class InsurancePolicyService
                 if ($parent->archived_at || $parent->cancelled_at || $parent->renewal()->exists()) {
                     throw ValidationException::withMessages(['renewal' => 'This policy is inactive or already has a renewal.']);
                 }
+                if (! $parent->start_date || ! $parent->expiration_date) {
+                    throw ValidationException::withMessages(['renewal' => 'Complete the previous policy coverage dates before renewing it.']);
+                }
                 if ($data['start_date'] <= $parent->expiration_date->format('Y-m-d')) {
                     throw ValidationException::withMessages(['start_date' => 'A renewal must start after the previous policy expires.']);
                 }

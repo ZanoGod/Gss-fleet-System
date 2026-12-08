@@ -174,7 +174,7 @@ const finance = inject<FinancePageContext>(financeContextKey)!
           >
             <option value="">None</option>
             <option v-for="item in finance.options.insurance" :key="item.id" :value="item.id">
-              {{ item.policy_number }} · {{ item.currency }} {{ item.premium_amount }}
+              {{ item.policy_number || `Policy #${item.id}` }} · {{ item.currency }} {{ item.premium_amount }}
             </option>
           </select>
         </div>

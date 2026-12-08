@@ -20,7 +20,7 @@ const showRenewal = ref(false)
 const uploading = ref(false)
 const file = ref<File | null>(null)
 const id = computed(() => Number(route.params.id))
-const money = (value: string) => Number(value || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })
+const money = (value: string | null) => value == null || value === '' ? '—' : Number(value).toLocaleString('en-US', { maximumFractionDigits: 2 })
 
 const { pending, run } = usePendingAction()
 let request = 0
@@ -172,22 +172,28 @@ onMounted(load)
         <div class="col-lg-8">
           <section class="card shadow-sm h-100">
             <div class="card-header bg-white d-flex justify-content-between">
-              <h2 class="h5 mb-0">{{ policy.policy_number }}</h2>
+              <h2 class="h5 mb-0">{{ policy.vehicle?.plate_no || policy.policy_number || `Policy #${policy.id}` }}</h2>
               <BaseStatusBadge :status="policy.status" />
             </div>
             <div class="card-body">
               <dl class="row mb-0">
+                <dt class="col-sm-4">Policy No.</dt>
+                <dd class="col-sm-8">{{ policy.policy_number || '—' }}</dd>
                 <dt class="col-sm-4">Vehicle</dt>
                 <dd class="col-sm-8">
                   {{ policy.vehicle?.plate_no }} — {{ policy.vehicle?.model_name }}
                   <span class="text-muted">({{ policy.vehicle?.fleet }} fleet)</span>
                 </dd>
+                <dt class="col-sm-4">Car Type</dt>
+                <dd class="col-sm-8">{{ policy.car_type || '—' }}</dd>
+                <dt class="col-sm-4">Owner Book Name</dt>
+                <dd class="col-sm-8">{{ policy.owner_book_name || '—' }}</dd>
                 <dt class="col-sm-4">Provider</dt>
                 <dd class="col-sm-8">{{ policy.provider?.name || '—' }}</dd>
                 <dt class="col-sm-4">Insurance type</dt>
-                <dd class="col-sm-8 text-capitalize">{{ policy.insurance_type }}</dd>
+                <dd class="col-sm-8 text-capitalize">{{ policy.insurance_type || '—' }}</dd>
                 <dt class="col-sm-4">Coverage dates</dt>
-                <dd class="col-sm-8">{{ policy.start_date }} to {{ policy.expiration_date }}</dd>
+                <dd class="col-sm-8">{{ policy.start_date || '—' }} to {{ policy.expiration_date || '—' }}</dd>
                 <dt class="col-sm-4">Total Premium</dt>
                 <dd class="col-sm-8">{{ policy.currency }} {{ money(policy.premium_amount) }}</dd>
                 <dt class="col-sm-4">Sum Insured</dt>
@@ -197,7 +203,7 @@ onMounted(load)
                 <dt class="col-sm-4">No Claim Bonus</dt>
                 <dd class="col-sm-8">{{ policy.currency }} {{ money(policy.no_claim_bonus) }}</dd>
                 <dt class="col-sm-4">Betterment Cover</dt>
-                <dd class="col-sm-8">{{ policy.betterment_cover ? 'Yes' : 'No' }}</dd>
+                <dd class="col-sm-8">{{ policy.betterment_cover == null ? '—' : policy.betterment_cover ? 'Yes' : 'No' }}</dd>
                 <dt class="col-sm-4">Notes</dt>
                 <dd class="col-sm-8">{{ policy.notes || '—' }}</dd>
               </dl>
@@ -213,7 +219,7 @@ onMounted(load)
               </p>
               <p v-else>This is an original policy term.</p>
               <RouterLink v-if="policy.renewal" :to="`/insurance/${policy.renewal.id}`"
-                >Next term: {{ policy.renewal.policy_number }}</RouterLink
+                >Next term: {{ policy.renewal.start_date || '—' }} to {{ policy.renewal.expiration_date || '—' }}</RouterLink
               >
               <p v-else-if="policy.renewal_parent_id" class="text-muted mb-0">
                 This is the latest term.
